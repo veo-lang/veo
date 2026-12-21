@@ -62,10 +62,14 @@ impl Operand {
     }
 }
 
-pub const INST_BIN_INST = 0;
+pub const INST_BIN   = 0;
+pub const INST_UN    = 1;
+pub const INST_LOAD  = 2;
+pub const INST_STORE = 3;
 
 pub struct Inst {
     pub kind: i32;
+    pub op_kind: i32;
     pub op1: Operand;
     pub op2: Operand;
 }
