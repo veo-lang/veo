@@ -8,7 +8,7 @@ import std.io;
 import std.sys;
 import types;
 import ast;
-import hir;
+import mir;
 import sema;
 import llvm.bindings;
 import codegen;

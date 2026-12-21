@@ -36,3 +36,36 @@ impl Value {
         return Value { kind: VAL_NIL, as_int: 0, as_float: 0.0, as_str: std.StringView.from("") };
     }
 }
+
+pub const OP_DEF_ID   = 0;
+pub const OP_LOCAL_ID = 1;
+pub const OP_CONST    = 2;
+
+pub struct Operand {
+    pub kind: i32;
+    pub def_id: basic.DefId;
+    pub local_id: u32;
+    pub val: Value;
+}
+
+impl Operand {
+    pub static func from_def_id(id: basic.DefId): Operand {
+        return Operand { kind: OP_DEF_ID, def_id: id };
+    }
+
+    pub static func from_local_id(id: u32): Operand {
+        return Operand { kind: OP_LOCAL_ID, local_id: id };
+    }
+
+    pub static func from_const(val: Value): Operand {
+        return Operand { kind: OP_CONST, val: val };
+    }
+}
+
+pub const INST_BIN_INST = 0;
+
+pub struct Inst {
+    pub kind: i32;
+    pub op1: Operand;
+    pub op2: Operand;
+}

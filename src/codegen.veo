@@ -4,7 +4,7 @@ import std.sys;
 import std;
 import types;
 import basic;
-import hir;
+import mir;
 import llvm.bindings;
 import lexer;
 import ast;
