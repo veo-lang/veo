@@ -62,12 +62,18 @@ list(FILTER SOURCES EXCLUDE REGEX ".*/main\\.cpp$|main\\.cpp$")
 
 add_library(veoc-stage0-core STATIC ${SOURCES})
 target_compile_options(veoc-stage0-core PRIVATE -fno-rtti -fno-exceptions -g)
-target_link_libraries(veoc-stage0-core PRIVATE
+target_link_libraries(
+    veoc-stage0-core
+    PRIVATE
     tomlplusplus::tomlplusplus
     ${LLVM_LINK_LIBS}
     ${LLVM_SYSTEM_LIBS}
 )
-target_include_directories(veoc-stage0-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(
+    veoc-stage0-core
+    PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
 
 add_executable(
     ${PROJECT_NAME}
