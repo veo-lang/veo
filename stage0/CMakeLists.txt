@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(veoc LANGUAGES CXX C)
+project(veoc-stage0 LANGUAGES CXX C)
 include(FetchContent)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -60,20 +60,26 @@ FetchContent_MakeAvailable(tomlplusplus)
 file(GLOB_RECURSE SOURCES "src/*.cpp")
 list(FILTER SOURCES EXCLUDE REGEX ".*/main\\.cpp$|main\\.cpp$")
 
-add_library(veoc-core STATIC ${SOURCES})
-target_compile_options(veoc-core PRIVATE -fno-rtti -fno-exceptions -g)
-target_link_libraries(veoc-core PRIVATE
+add_library(veoc-stage0-core STATIC ${SOURCES})
+target_compile_options(veoc-stage0-core PRIVATE -fno-rtti -fno-exceptions -g)
+target_link_libraries(
+    veoc-stage0-core
+    PRIVATE
     tomlplusplus::tomlplusplus
     ${LLVM_LINK_LIBS}
     ${LLVM_SYSTEM_LIBS}
 )
-target_include_directories(veoc-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_include_directories(
+    veoc-stage0-core
+    PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
 
 add_executable(
     ${PROJECT_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp
 )
-target_link_libraries(${PROJECT_NAME} PRIVATE veoc-core)
+target_link_libraries(${PROJECT_NAME} PRIVATE veoc-stage0-core)
 
 enable_testing()
 

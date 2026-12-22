@@ -1,85 +1,47 @@
-name: Build and Release
+name: Build veoc-stage0
 on:
   push:
-    branches: ['*']
-    tags:
-      - 'v*'
   pull_request:
 
 jobs:
   build:
-    name: Build on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-        build_type: [Release]
+    name: Build on ubuntu
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Install LLVM (Unix)
-        if: matrix.os != 'windows-latest'
+      - name: Install LLVM
         uses: KyleMayes/install-llvm-action@v2
         with:
           version: "21"
           env: true
 
-      - name: Setup MSYS2 (Windows)
-        if: matrix.os == 'windows-latest'
-        uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          update: true
-          install: >-
-            mingw-w64-ucrt-x86_64-llvm-21 mingw-w64-ucrt-x86_64-clang-21
-            mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-ucrt-x86_64-lld-21
-
-      - name: Build (Unix)
-        if: matrix.os != 'windows-latest'
+      - name: Build
         run: |
           cd stage0/
-          cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DLLVM_DIR="${{ env.LLVM_PATH }}/lib/cmake/llvm" \
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DLLVM_DIR="${{ env.LLVM_PATH }}/lib/cmake/llvm" \
                 -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-fuse-ld=lld"
-          cmake --build build --config ${{ matrix.build_type }} --parallel $(nproc)
+          cmake --build build --config Release --parallel $(nproc)
           cd build/
           ctest --output-on-failure
-          ./veoc new test
+          ./veoc-stage0 new test
           cd test/
-          ./../veoc build
-
-      - name: Build (Windows)
-        if: matrix.os == 'windows-latest'
-        shell: msys2 {0}
-        run: |
-          cd stage0/
-          export PATH="/ucrt64/opt/llvm-21/bin:$PATH"
-          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DLLVM_DIR=/ucrt64/opt/llvm-21/lib/cmake/llvm \
-                -DCMAKE_C_COMPILER=/ucrt64/opt/llvm-21/bin/clang.exe -DCMAKE_CXX_COMPILER=/ucrt64/opt/llvm-21/bin/clang++.exe
-          cmake --build build --config ${{ matrix.build_type }} --parallel $(nproc)
-          cd build/
-          ctest --output-on-failure
-          ./veoc.exe new test
-          cd test/
-          ./../veoc.exe build
+          ./../veoc-stage0 build
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: veoc-${{ matrix.os }}
+          name: veoc-stage0-ubuntu-24.04
           path: |
-            stage0/build/veoc
-            stage0/build/veoc.exe
-            stage0/build/${{ matrix.build_type }}/veoc.exe
+            stage0/build/veoc-stage0
           if-no-files-found: error
   release:
     name: Create GitHub Release
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
 
@@ -92,16 +54,8 @@ jobs:
       - name: Prepare release packages
         run: |
           mkdir release
-          if [ -f artifacts/veoc-ubuntu-latest/veoc ]; then
-            tar -czvf release/veoc-linux-x86_64.tar.gz -C artifacts/veoc-ubuntu-latest veoc
-          fi
-
-          if [ -f artifacts/veoc-windows-latest/veoc.exe ]; then
-            cd artifacts/veoc-windows-latest && zip ../../release/veoc-windows-x86_64.zip veoc.exe && \
-            cd ../..
-          elif [ -f artifacts/veoc-windows-latest/Release/veoc.exe ]; then
-            cd artifacts/veoc-windows-latest/Release && zip ../../../release/veoc-windows-x86_64.zip veoc.exe && \
-            cd ../../..
+          if [ -f artifacts/veoc-stage0-ubuntu-24.04/veoc-stage0 ]; then
+            tar -czvf release/veoc-stage0-linux-x86_64.tar.gz -C artifacts/veoc-stage0-ubuntu-24.04 veoc-stage0
           fi
 
       - name: Create Release
