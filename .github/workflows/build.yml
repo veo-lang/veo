@@ -22,7 +22,7 @@ jobs:
         run: |
           cd stage0/
           cmake -B build -DCMAKE_BUILD_TYPE=Release -DLLVM_DIR="${{ env.LLVM_PATH }}/lib/cmake/llvm" \
-                -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-fuse-ld=lld"
+                -DCMAKE_SHARED_LINKER_FLAGS="-fuse-ld=lld"
           cmake --build build --config Release --parallel $(nproc)
           cd build/
           ctest --output-on-failure
