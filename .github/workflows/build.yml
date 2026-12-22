@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     name: Build on ubuntu
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repo
@@ -22,7 +22,7 @@ jobs:
         run: |
           cd stage0/
           cmake -B build -DCMAKE_BUILD_TYPE=Release -DLLVM_DIR="${{ env.LLVM_PATH }}/lib/cmake/llvm" \
-                -DCMAKE_SHARED_LINKER_FLAGS="-fuse-ld=lld"
+                -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS="-fuse-ld=lld"
           cmake --build build --config Release --parallel $(nproc)
           cd build/
           ctest --output-on-failure
@@ -33,7 +33,7 @@ jobs:
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: veoc-stage0-ubuntu-latest
+          name: veoc-stage0-ubuntu-24.04
           path: |
             stage0/build/veoc-stage0
           if-no-files-found: error
@@ -41,7 +41,7 @@ jobs:
     name: Create GitHub Release
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
 
@@ -54,8 +54,8 @@ jobs:
       - name: Prepare release packages
         run: |
           mkdir release
-          if [ -f artifacts/veoc-stage0-ubuntu-latest/veoc-stage0 ]; then
-            tar -czvf release/veoc-stage0-linux-x86_64.tar.gz -C artifacts/veoc-stage0-ubuntu-latest veoc-stage0
+          if [ -f artifacts/veoc-stage0-ubuntu-24.04/veoc-stage0 ]; then
+            tar -czvf release/veoc-stage0-linux-x86_64.tar.gz -C artifacts/veoc-stage0-ubuntu-24.04 veoc-stage0
           fi
 
       - name: Create Release
