@@ -1,9 +1,6 @@
 name: Build veoc-stage0
 on:
   push:
-    branches: ['*']
-    tags:
-      - 'v*'
   pull_request:
 
 jobs:
