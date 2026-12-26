@@ -61,6 +61,9 @@ func main(): i32 {
     let mir_lowerer = sema.MIRLowerer.new(&mir_builder, &sema_ctx);
     mir_lowerer.lower(parse_res);
 
+    let codegen = codegen.CodeGen.new();
+    codegen.generate(&mir_ctx);
+
     engine.render();
 
     /*
