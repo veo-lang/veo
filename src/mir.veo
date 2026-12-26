@@ -76,12 +76,13 @@ pub struct Inst {
 
 pub struct GlobalVariable {
     pub name: std.String;
+    pub ty: *types.Type;
     pub init: Value;
 }
 
 impl GlobalVariable {
-    pub static func new(name: std.String, init: Value): GlobalVariable {
-        return GlobalVariable { name: name, init: init };
+    pub static func new(name: std.String, ty: *types.Type, init: Value): GlobalVariable {
+        return GlobalVariable { name: name, ty: ty, init: init };
     }
 
     pub func set_name(new_name: std.String) {
@@ -323,8 +324,10 @@ impl Builder {
         return Builder { ctx: ctx };
     }
 
-    pub func create_global_var(name: std.String, def_id: basic.DefId, init: Value): OptionGlobalVariable {
-        let gv = GlobalVariable.new(name, init);
+    pub func create_global_var(
+        def_id: basic.DefId, name: std.String, ty: *types.Type, init: Value
+    ): OptionGlobalVariable {
+        let gv = GlobalVariable.new(name, ty, init);
         if this.ctx.insert_global_variable(def_id, gv) {
             return OptionGlobalVariable.some(gv);
         }
