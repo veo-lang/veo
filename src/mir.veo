@@ -315,12 +315,12 @@ impl Context {
 }
 
 pub struct Builder {
-    ctx: Context;
+    ctx: *Context;
 }
 
 impl Builder {
-    pub static func new(): Builder {
-        return Builder { ctx: Context.new() };
+    pub static func new(ctx: *Context): Builder {
+        return Builder { ctx: ctx };
     }
 
     pub func create_global_var(name: std.String, def_id: basic.DefId, init: Value): OptionGlobalVariable {

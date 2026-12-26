@@ -1332,6 +1332,34 @@ impl TypeChecker {
     }
 }
 
+pub struct MIRLowerer {
+    pub builder: *mir.Builder;
+    pub ctx: *Context;
+}
+
+impl MIRLowerer {
+    pub static func new(builder: *mir.Builder, ctx: *Context): MIRLowerer {
+        return MIRLowerer { builder: builder, ctx: ctx };
+    }
+
+    pub func lower(res: ast.ParseResult) {
+        for let i = 0uz, i < res.count, i += 1 {
+            let node = *(res.nodes + i);
+            if ast.Stmt.isa(node) {
+                this.lower_stmt(ast.Stmt.cast(node));
+            }
+        }
+    }
+
+    func lower_stmt(stmt: *ast.Stmt) {
+        if stmt == nil {
+            return;
+        }
+
+        // TODO: implement
+    }
+}
+
 func str_to_u64(str: std.StringView, is_neg: *bool): u64 {
     let len    = str.len();
     let data   = str.data();
