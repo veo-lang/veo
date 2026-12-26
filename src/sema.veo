@@ -620,6 +620,8 @@ impl NamesResolver {
             this.resolve_ty(var_decl.ty);
         }
         this.resolve_expr(var_decl.init);
+
+        // TODO: local variables do NOT have a DefId
         let def_id = this.ctx.next_def_id();
         this.ctx.resolutions.insert(var_decl.(*ast.Stmt).id(), def_id);
         this.current_scope.insert(var_decl.name, def_id, SYM_VALUE);
@@ -1329,6 +1331,97 @@ impl TypeChecker {
             return nil;
         }
         return nil;
+    }
+}
+
+pub struct MIRLowerer {
+    pub builder: *mir.Builder;
+    pub ctx: *Context;
+}
+
+impl MIRLowerer {
+    pub static func new(builder: *mir.Builder, ctx: *Context): MIRLowerer {
+        return MIRLowerer { builder: builder, ctx: ctx };
+    }
+
+    pub func lower(res: ast.ParseResult) {
+        for let i = 0uz, i < res.count, i += 1 {
+            let node = *(res.nodes + i);
+            if ast.Stmt.isa(node) {
+                this.lower_stmt(ast.Stmt.cast(node));
+            }
+        }
+    }
+
+    func lower_stmt(stmt: *ast.Stmt) {
+        if stmt == nil {
+            return;
+        }
+
+        let kind = stmt.kind();
+        if kind == ast.NODE_VAR_DECL {
+            this.lower_var_decl(ast.VarDecl.cast(stmt.(*ast.Node)));
+        } else if kind == ast.NODE_FUNC_DECL {
+            this.lower_func_decl(ast.FuncDecl.cast(stmt.(*ast.Node)));
+        } else if kind == ast.NODE_BLOCK_STMT {
+            this.lower_block_stmt(ast.BlockStmt.cast(stmt.(*ast.Node)));
+        } else if kind == ast.NODE_RET_STMT {
+            this.lower_ret_stmt(ast.RetStmt.cast(stmt.(*ast.Node)));
+        }
+    }
+
+    func lower_var_decl(var_decl: *ast.VarDecl) {
+        let node_id = var_decl.(*ast.Stmt).id();
+        let def_id = this.ctx.resolutions.get(node_id).unwrap();
+        let ty = this.ctx.def_types.get(def_id);
+
+        let str = ty.to_string();
+        io.print("for NodeId(");
+        sys.__veo_print_u64(0i32, node_id);
+        io.print(") ty is: ");
+        io.println(str);
+        str.destroy();
+
+        let val = this.lower_const_expr(var_decl.init);
+
+        this.builder.create_global_var(std.String.from(var_decl.name), def_id, val);
+    }
+
+    func lower_func_decl(func_decl: *ast.FuncDecl) {
+        // TODO: implement
+    }
+
+    func lower_block_stmt(block: *ast.BlockStmt) {
+        // TODO: implement
+    }
+
+    func lower_ret_stmt(ret: *ast.RetStmt) {
+        // TODO: implement
+    }
+
+    func lower_const_expr(expr: *ast.Expr): mir.Value {
+        let kind = expr.kind();
+        if kind == ast.NODE_LIT_EXPR {
+            let lit_expr = ast.LitExpr.cast(expr.(*ast.Node));
+            return this.lower_lit_expr(lit_expr);
+        }
+
+        // fallback
+        return mir.Value.from_int(0);
+    }
+
+    func lower_lit_expr(lit_expr: *ast.LitExpr): mir.Value {
+        let ty = this.ctx.node_types.get(lit_expr.(*ast.Expr).id());
+        if types.IntType.isa(ty) {
+            let parsed_int = parse_str_to_int(lit_expr.val);
+            let res_val = parsed_int.is_neg
+                ? 0u64 - parsed_int.abs_val
+                : parsed_int.abs_val;
+            return mir.Value.from_int(res_val);
+        }
+
+        // fallback
+        return mir.Value.from_int(0);
     }
 }
 

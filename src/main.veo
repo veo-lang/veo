@@ -38,7 +38,7 @@ func main(): i32 {
     let dumper: ast.Dumper;
     dumper.dump(parse_res);
 
-    let sema_ctx    = sema.Context.new(&ty_ctx);
+    let sema_ctx = sema.Context.new(&ty_ctx);
 
     let resolver = sema.NamesResolver.new(&engine, &sema_ctx);
     resolver.resolve(parse_res);
@@ -55,6 +55,11 @@ func main(): i32 {
         engine.render();
         return 1;
     }
+
+    let mir_ctx     = mir.Context.new();
+    let mir_builder = mir.Builder.new(&mir_ctx);
+    let mir_lowerer = sema.MIRLowerer.new(&mir_builder, &sema_ctx);
+    mir_lowerer.lower(parse_res);
 
     engine.render();
 
