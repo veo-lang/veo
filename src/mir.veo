@@ -83,6 +83,18 @@ impl GlobalVariable {
     pub static func new(name: std.String, init: Value): GlobalVariable {
         return GlobalVariable { name: name, init: init };
     }
+
+    pub func set_name(new_name: std.String) {
+        let last_name = this.name;
+
+        this.name = new_name;
+
+        last_name.destroy();
+    }
+
+    pub func set_initializer(new_value: Value) {
+        this.init = new_value;
+    }
 }
 
 pub struct OptionGlobalVariable {
@@ -285,6 +297,21 @@ impl Context {
     pub func insert_global_variable(def_id: basic.DefId, gv: GlobalVariable): bool {
         return this.global_vars.insert(def_id, gv);
     }
+
+    pub func get_gv(def_id: basic.DefId): OptionGlobalVariable {
+        return this.global_vars.get(def_id);
+    }
+
+    pub func set_gv_initializer(def_id: basic.DefId, v: Value): bool {
+        let gv = this.global_vars.get(def_id);
+        if !gv.has_val() {
+            return false;
+        }
+
+        let new_gv = gv.unwrap();
+        new_gv.set_initializer(v);
+        return this.global_vars.insert(def_id, new_gv);
+    }
 }
 
 pub struct Builder {
@@ -302,5 +329,13 @@ impl Builder {
             return OptionGlobalVariable.some(gv);
         }
         return OptionGlobalVariable.none();
+    }
+
+    pub func set_gv_initializer(def_id: basic.DefId, v: Value): bool {
+        return this.ctx.set_gv_initializer(def_id, v);
+    }
+
+    pub func create_int(v: u64): Value {
+        return Value.from_int(v);
     }
 }

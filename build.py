@@ -81,9 +81,9 @@ OUTPUT_EXE = BUILD_DIR / (
 OBJ_EXT = ".obj" if TARGET_OS == "windows" else ".o"
 
 STAGE0_COMPILER = (
-    Path("stage0/build/veoc.exe")
+    Path("stage0/build/veoc-stage0.exe")
     if TARGET_OS == "windows"
-    else Path("stage0/build/veoc")
+    else Path("stage0/build/veoc-stage0")
 )
 
 
