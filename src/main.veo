@@ -15,10 +15,13 @@ import codegen;
 import diag;
 
 let emit_ir  = true;
-let emit_asm = false;
+let emit_asm = true;
 
 func main(): i32 {
     let main_file_name = std.StringView.from("src/tests/test.veo");
+    let obj_file_name = std.StringView.from("src/tests/test.o");
+    let asm_file_name = std.StringView.from("src/tests/test.s");
+    let bin_file_name = std.StringView.from("src/tests/test");
     let llvm_file_name = std.StringView.from("src/tests/test.ll");
     let main_file = fs.File.open(main_file_name, "r");
     if !main_file.is_open() {
@@ -62,19 +65,21 @@ func main(): i32 {
     let mir_lowerer = sema.MIRLowerer.new(&mir_builder, &sema_ctx);
     mir_lowerer.lower(parse_res);
 
-    let codegen = codegen.CodeGen.new();
-    codegen.generate(&mir_ctx);
+    let gen = codegen.CodeGen.new();
+    gen.generate(&mir_ctx);
+
+    /*
     let mod_printing_err: *u8;
-    codegen.dump_mod(llvm_file_name.data(), &mod_printing_err);
+    gen.dump_mod(llvm_file_name.data(), &mod_printing_err);
     if mod_printing_err != nil {
         io.print("printing module to file error: ");
         io.println(mod_printing_err);
         return 1;
     }
+    */
 
     engine.render();
 
-    /*
     bindings.init_llvm();
 
     let target: bindings.LLVMTargetRef;
@@ -99,11 +104,10 @@ func main(): i32 {
     );
     let data_layout    = bindings.LLVMCreateTargetDataLayout(target_machine);
 
-    let gen    = codegen.CodeGen.new("test_mod", &sym_table, &hir_ctx, triple_str, data_layout);
-    let module = gen.generate();
+    let module = gen.module();
 
     let print_mod_err_msg: *u8;
-    if emit_ir && bindings.LLVMPrintModuleToFile(module, "src/tests/var_decl.ll", &print_mod_err_msg) {
+    if emit_ir && bindings.LLVMPrintModuleToFile(module, llvm_file_name.data(), &print_mod_err_msg) {
         io.print("\033[31mError on prints LLVM IR to file: \033[0m");
         io.println(print_mod_err_msg);
         bindings.LLVMDisposeMessage(print_mod_err_msg);
@@ -111,25 +115,31 @@ func main(): i32 {
         return 1;
     }
 
-    if !emit_obj_file(module, target_machine, "src/tests/var_decl.o") {
+    if !emit_obj_file(module, target_machine, obj_file_name.data()) {
         bindings.LLVMDisposeTargetData(data_layout);
         bindings.LLVMDisposeTargetMachine(target_machine);
         mgr.destroy();
         return 1;
     }
 
-    if emit_asm && !emit_asm_file(module, target_machine, "src/tests/var_decl.s") {
+    if emit_asm && !emit_asm_file(module, target_machine, asm_file_name.data()) {
         bindings.LLVMDisposeTargetData(data_layout);
         bindings.LLVMDisposeTargetMachine(target_machine);
         mgr.destroy();
         return 1;
     }
 
-    sys.system("clang src/tests/var_decl.o -o src/tests/var_decl");
+    let cmd = std.String.from("clang \"");
+    cmd.append(obj_file_name);
+    cmd.append("\" -o \"");
+    cmd.append(bin_file_name);
+    cmd.append("\"");
+    sys.system(cmd.data());
+    cmd.destroy();
 
     bindings.LLVMDisposeTargetData(data_layout);
     bindings.LLVMDisposeTargetMachine(target_machine);
-    */
+
     engine.destroy();
     mgr.destroy();
     return 0;
