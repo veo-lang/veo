@@ -31,6 +31,10 @@ impl CodeGen {
         this.generate_global_variables(mir);
     }
 
+    pub func module(): bindings.LLVMModuleRef {
+        return this.m;
+    }
+
     func generate_global_variables(mir: *mir.Context) {
         let buckets = mir.global_vars.buckets;
         let count = mir.global_vars.len();
