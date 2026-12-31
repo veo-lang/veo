@@ -140,6 +140,10 @@ impl String {
         *(this.data + this.len) = 0u8;
     }
 
+    pub func empty(): bool {
+        return this.len == 0uz;
+    }
+
     /**
      * @brief frees string data
      * @param alloc: memory allocator

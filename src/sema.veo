@@ -1384,7 +1384,7 @@ impl MIRLowerer {
 
         let val = this.lower_const_expr(var_decl.init);
 
-        this.builder.create_global_var(std.String.from(var_decl.name), def_id, val);
+        this.builder.create_global_var(def_id, std.String.from(var_decl.name), ty, val);
     }
 
     func lower_func_decl(func_decl: *ast.FuncDecl) {

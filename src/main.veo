@@ -19,6 +19,7 @@ let emit_asm = false;
 
 func main(): i32 {
     let main_file_name = std.StringView.from("src/tests/test.veo");
+    let llvm_file_name = std.StringView.from("src/tests/test.ll");
     let main_file = fs.File.open(main_file_name, "r");
     if !main_file.is_open() {
         std.panic("Cannot open file src/main.veo");
@@ -60,6 +61,16 @@ func main(): i32 {
     let mir_builder = mir.Builder.new(&mir_ctx);
     let mir_lowerer = sema.MIRLowerer.new(&mir_builder, &sema_ctx);
     mir_lowerer.lower(parse_res);
+
+    let codegen = codegen.CodeGen.new();
+    codegen.generate(&mir_ctx);
+    let mod_printing_err: *u8;
+    codegen.dump_mod(llvm_file_name.data(), &mod_printing_err);
+    if mod_printing_err != nil {
+        io.print("printing module to file error: ");
+        io.println(mod_printing_err);
+        return 1;
+    }
 
     engine.render();
 
